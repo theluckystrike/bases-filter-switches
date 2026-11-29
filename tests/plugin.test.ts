@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
-import BasesFilterSwitchesPlugin, { DEFAULT_SETTINGS, presetCommandId } from '../src/main';
-import { bindPro, isPro } from '../src/pro';
+import BasesFilterSwitchesPlugin, { DEFAULT_SETTINGS, PresetModal, presetCommandId } from '../src/main';
+import { bindPro, canPitchPro, isPro, proGoUrl } from '../src/pro';
 import { hashText, readConfig, readSelection, savePreset } from '../src/basefile';
 import manifest from '../manifest.json';
 
@@ -111,5 +111,28 @@ describe('BasesFilterSwitchesPlugin', () => {
 		await plugin.loadSettings();
 		expect(plugin.settings.showAdd).toBe(false);
 		expect(plugin.settings.quick).toEqual({ 'c.base': { chips: [{ id: 'i', property: 'p', match: 'is', value: 'v', filter: 'p == "v"' }], live: 'h', origin: null } });
+	});
+
+	it('builds measured /pro/go upgrade URLs and gates runPreset on Pro', async () => {
+		expect(proGoUrl('bar-limit')).toBe('https://notemods.com/pro/go?p=bases-filter-switches&s=bar-limit');
+		expect(proGoUrl('preset-command')).toBe('https://notemods.com/pro/go?p=bases-filter-switches&s=preset-command');
+		expect(canPitchPro()).toBe(true);
+		const base = `filterSwitches:\n  groups:\n    - name: S\n      switches:\n        - label: A\n          filter: a == 1\n  presets:\n    - name: Focus\n      on: [S/A]\n`;
+		const app = App.createConfigured__({ files: { 'Tasks.base': base } });
+		const plugin = new BasesFilterSwitchesPlugin(app as never, manifest as never);
+		const file = app.vault.getFileByPath('Tasks.base');
+		if (!file) throw new Error('no file');
+		// Free user: runPreset does not modify the base file.
+		await plugin.runPreset(file as never);
+		expect(await app.vault.read(file)).toBe(base);
+		// PresetModal filters and picks presets cleanly.
+		const picked: string[] = [];
+		const modal = new PresetModal(app as never, [{ name: 'Focus', on: ['S/A'] }, { name: 'All done', on: [] }], 'S/A', (p) => picked.push(p.name));
+		expect(modal.getSuggestions('foc').map((p) => p.name)).toEqual(['Focus']);
+		const itemEl = document.createElement('div');
+		modal.renderSuggestion({ name: 'Focus', on: ['S/A'] }, itemEl);
+		expect(itemEl.textContent).toContain('Focus (1 switch, active)');
+		modal.onChooseSuggestion({ name: 'Focus', on: ['S/A'] });
+		expect(picked).toEqual(['Focus']);
 	});
 });

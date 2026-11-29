@@ -1,4 +1,4 @@
-import { debounce, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile, type App, type FileView, type SettingDefinitionItem } from 'obsidian';
+import { debounce, Modal, Notice, Plugin, PluginSettingTab, Setting, SuggestModal, TFile, type App, type FileView, type SettingDefinitionItem } from 'obsidian';
 import {
 	activeQuick,
 	addPropertyGroup,
@@ -43,7 +43,7 @@ import {
 } from './basefile';
 import { SwitchBar, type BarHost } from './bar';
 import { QuickFilterModal } from './quick-modal';
-import type { SponsorsManager } from './license/index';
+import { normalizeTrial, type SponsorsManager, type TrialRecord } from './license/index';
 import { WHAT_PRO_TITLE, createGitHubSponsors, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
 import { bindPro, bindWhatPro, isPro, onProChange, PRO_UI, proNotice, SPONSORS } from './pro';
 import { openWhatPro } from './what-pro';
@@ -58,6 +58,8 @@ export interface FilterSwitchSettings {
 	showAdd: boolean;
 	/** Quick filters per base file path: the chips and the undo data. The base file holds only the filter items. */
 	quick: Record<string, QuickState>;
+	/** The Pro trial (packages/license sponsors.ts). It is in the plugin data, so it follows the vault. */
+	proTrial?: TrialRecord;
 }
 export const DEFAULT_SETTINGS: FilterSwitchSettings = { showAdd: true, quick: {} };
 
@@ -92,7 +94,15 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
 		// No request here: a request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
-		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
+		// The trial starts only when the user selects Start trial. Its record goes to the plugin data.
+		const trialStore = {
+			load: () => this.settings.proTrial ?? null,
+			save: (rec: TrialRecord) => {
+				this.settings.proTrial = rec;
+				void this.saveSettings();
+			},
+		};
+		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this, trialStore);
 		pro.init();
 		this.pro = pro;
 		bindPro(pro);
@@ -121,6 +131,8 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 			if (state) quick[path] = state;
 		}
 		this.settings = { showAdd: data.showAdd !== false, quick };
+		const trial = normalizeTrial(data.proTrial);
+		if (trial.startedAt > 0) this.settings.proTrial = trial;
 	}
 
 	async saveSettings(): Promise<void> {
@@ -306,6 +318,20 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 		await this.write(file, (t) => applySelection(clearPaused(t), groups, presetSelection(groups, preset)));
 	}
 
+	/** Pro: opens a quick picker to apply any saved filter preset of the active base from the command palette. */
+	async runPreset(file: TFile): Promise<void> {
+		if (!this.needPro('Presets', 'preset-command')) return;
+		const text = await this.read(file);
+		const config = readConfig(text);
+		if (config.presets.length === 0) {
+			new Notice('This base has no saved presets yet. Save the current switches as a preset first.');
+			return;
+		}
+		const groups = this.resolve(config).groups;
+		const current = selectionKeys(readSelection(text, groups)).sort().join('\n');
+		new PresetModal(this.app, config.presets, current, (preset) => void this.applyPreset(file, preset)).open();
+	}
+
 	async applyPresetByName(file: TFile, name: string): Promise<void> {
 		const preset = readConfig(await this.read(file)).presets.find((p) => p.name === name);
 		if (preset) await this.applyPreset(file, preset);
@@ -458,9 +484,9 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 		return [...names].sort((a, b) => a.localeCompare(b));
 	}
 
-	needPro(what: string): boolean {
+	needPro(what: string, surface = 'notice'): boolean {
 		if (isPro()) return true;
-		proNotice(`${what}: a Pro feature.`);
+		proNotice(`${what}: a Pro feature.`, surface);
 		return false;
 	}
 
@@ -488,6 +514,7 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 			void this.read(f).then((t) => this.reset(f, this.resolve(readConfig(t)).groups, null));
 		});
 		onBase('save-preset', 'Save the current switches as a preset', (f) => this.savePreset(f));
+		onBase('run-preset', 'Run a saved filter preset', (f) => void this.runPreset(f));
 		onBase('apply-default', 'Apply the default switches of the current base', (f) => {
 			void this.read(f).then((t) => this.applyDefault(f, this.resolve(readConfig(t)).groups));
 		});
@@ -528,6 +555,35 @@ export function presetCommandId(path: string, name: string): string {
 	let h = 5381;
 	for (const ch of `${path}\n${name}`) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
 	return `preset-${h.toString(36)}`;
+}
+
+/** Quick picker for the "Run a saved filter preset" command (Pro). */
+export class PresetModal extends SuggestModal<PresetDef> {
+	constructor(
+		app: App,
+		private readonly presets: PresetDef[],
+		private readonly activeKey: string,
+		private readonly onPick: (preset: PresetDef) => void,
+	) {
+		super(app);
+		this.setPlaceholder('Choose a saved filter preset');
+	}
+
+	getSuggestions(query: string): PresetDef[] {
+		const q = query.trim().toLowerCase();
+		return this.presets.filter((p) => p.name.toLowerCase().includes(q));
+	}
+
+	renderSuggestion(preset: PresetDef, el: HTMLElement): void {
+		const active = [...preset.on].sort().join('\n') === this.activeKey;
+		const count = preset.on.length;
+		const label = `${preset.name} (${count} ${count === 1 ? 'switch' : 'switches'}${active ? ', active' : ''})`;
+		el.setText(label);
+	}
+
+	onChooseSuggestion(preset: PresetDef): void {
+		this.onPick(preset);
+	}
 }
 
 interface SwitchDraft {

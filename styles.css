@@ -69,6 +69,20 @@
 	color: var(--text-faint);
 }
 
+.fsw-more.fsw-pro-card {
+	color: var(--text-accent);
+	text-decoration: none;
+	padding: var(--size-2-1) var(--size-4-2);
+	border-radius: var(--radius-l);
+	border: var(--border-width) solid var(--background-modifier-border);
+	background-color: var(--background-secondary);
+}
+
+.fsw-more.fsw-pro-card:hover {
+	text-decoration: underline;
+	background-color: var(--background-modifier-hover);
+}
+
 .fsw-bar button.fsw-quick {
 	display: inline-flex;
 	align-items: center;

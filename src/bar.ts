@@ -1,7 +1,7 @@
 // The switch bar: one row of chips under the Bases toolbar, for a .base tab or a ![[x.base]] embed.
 import { Menu, setIcon, type TFile } from 'obsidian';
 import { activeQuick, limitConfig, readConfig, readDefault, readPaused, readSelection, selectionKeys, switchKey, type GroupDef, type PresetDef, type QuickFilter, type QuickState, type Selection, type SwitchConfig } from './basefile';
-import { isPro } from './pro';
+import { canPitchPro, isPro, proGoUrl } from './pro';
 
 export const BAR_CLASS = 'fsw-bar';
 
@@ -75,7 +75,17 @@ export class SwitchBar {
 		if (controls) {
 			for (const g of config.groups) if (g.switches.length > 0) this.renderGroup(g, all, selection, readPaused(text, g.name) !== null);
 			if (config.presets.length > 0 || isPro()) this.renderPresets(config.presets, selection, empty, all, isPro() ? readDefault(text) : [], quick.length > 0);
-			if (hidden > 0) this.el.createSpan({ cls: 'fsw-more', text: `${hidden} more with Pro` });
+			if (hidden > 0) {
+				if (canPitchPro()) {
+					this.el.createEl('a', {
+						cls: 'fsw-more fsw-pro-card',
+						text: `${hidden} more with Pro`,
+						attr: { href: proGoUrl('bar-limit'), target: '_blank', rel: 'noopener', 'aria-label': `${hidden} more switches with Pro` },
+					});
+				} else {
+					this.el.createSpan({ cls: 'fsw-more', text: `${hidden} more with Pro` });
+				}
+			}
 			this.button('fsw-add', '+', 'add', empty ? 'Add a filter switch' : 'Add another filter switch', () => this.host.addSwitch(this.file)).setText(empty ? '+ Filter switch' : '+');
 		}
 		for (const q of quick) this.renderQuick(q);

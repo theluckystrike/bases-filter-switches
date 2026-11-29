@@ -10,7 +10,7 @@ The free version gives each base one group of up to 3 switches and one quick pro
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-filter-switches/HEAD/docs/bases-filter-switches.gif" alt="Clicking Todo, then Doing, then All, then Done above a base of tasks; the rows change after each click" width="720">
 
-Pro costs $15 one time or $5 a month. Choose [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-filter-switches) or the [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-filter-switches).
+Pro costs $15 one time or $5 a month. Choose [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-filter-switches) or the [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-filter-switches).
 
 ### Switches above a base
 
@@ -22,9 +22,9 @@ Each switch is a real filter. When a switch is on, its filter is in the top-leve
 
 ### Pause and resume a group
 
-Select "Pause" beside the group name to remove that group's active filters. Select "Resume" to put the saved selection back. The base file keeps the paused labels, so you can close and reopen it before you resume.
+Select "Pause" beside the group name to remove that group's active filters. Select "Resume" to put the saved selection back. The base file keeps the paused labels.
 
-"All", a switch click, a preset or the default replaces a saved pause. Other groups and view filters stay as they are.
+"All", a switch click, a preset or the default replaces a saved pause.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-filter-switches/HEAD/docs/pause-group.png" alt="The Status group is paused and offers a Resume button" width="720">
 
@@ -64,7 +64,7 @@ Run "Add switches from the values of a property" and choose a property such as `
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-filter-switches/HEAD/docs/presets.png" alt="The preset Open work applied from its command: Todo, Doing and work are on and the base shows 4 notes" width="720">
 
-Choose a preset from the Presets menu to set each group at once. You can give the command of a preset a hotkey.
+Choose a preset from the Presets menu to set each group at once, or run "Run a saved filter preset" to pick one from the keyboard. You can also give the command of a preset a hotkey.
 
 ### Default switches (Pro)
 
@@ -115,7 +115,7 @@ Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-filter-switches/HEAD/docs/pro-settings.png" alt="The Pro section of the settings after sign in, with the GitHub account and the Pro status" width="720">
 
-Sponsor through the links above, then sign in in the plugin settings.
+Sponsor, then sign in in the plugin settings.
 
 ## Settings
 
@@ -126,8 +126,6 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 | Setting | Default | Allowed values |
 | --- | --- | --- |
 | Show the add button on bases without switches | On | On or off. Off also hides the filter button there. |
-
-The Pro section shows your GitHub account, the Pro status, and the Sign in, Refresh and Sign out buttons.
 
 ## FAQ
 
@@ -149,7 +147,9 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-filter-switches. You need no account for the free features. Pro needs the GitHub account that sponsors.
+You can try Pro for 14 days. Select Start trial in the settings or in a Pro notice. It needs no account and sends no request. Then Pro needs the sponsorship. The vault plugin data keeps the start time.
+
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-filter-switches&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Bases Filter Switches makes no network requests. Sign in uses the GitHub device flow. Bases Filter Switches sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 
@@ -161,7 +161,7 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Plugin page: [bases-filter-switches](https://notemods.com/plugins/bases-filter-switches/).
 
-Report a bug or ask for a feature in the issue tracker of this repository. Include your Obsidian version and the `filters` and `filterSwitches` parts of the base file.
+Report bugs in the issue tracker with your Obsidian version plus the `filters` and `filterSwitches` blocks.
 
 To build from source:
 
