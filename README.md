@@ -82,22 +82,10 @@ Bases Filter Switches needs Obsidian 1.13.4 or newer and the Bases core plugin. 
 
 ## Usage
 
+
 1. Open a base and select "+ Filter switch" under the toolbar.
 2. Add a switch, for example group "Status", label "Todo", filter `status == "todo"`.
 3. Click the switches to filter the base. "All" turns off the switches of the group.
-
-The base file keeps the switches under the key `filterSwitches`. Core Bases ignores this key and keeps it when it saves the file. You can edit it by hand:
-
-```yaml
-filterSwitches:
-  groups:
-    - name: Status
-      switches:
-        - label: Todo
-          filter: status == "todo"
-        - label: Done
-          filter: status == "done"
-```
 
 ## Pro
 
@@ -133,13 +121,16 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 
 In the filters of the base file. A hand-typed filter that matches a switch shows that switch as on.
 
-### Does it change the rest of my base file?
+## NoteMods Pro
 
-It edits only the top-level `filters` and its own `filterSwitches` key, and it keeps your comments, key order and quotes. Core Bases rewrites the whole file when you change a view, and removes its comments.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Do base code blocks get switches?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-No. The plugin only edits base files. Embed a base file with `![[name.base]]`.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
