@@ -678,11 +678,12 @@ export function quickValues(property: string, values: unknown[]): string[] {
  * property, ref == v for a scalar one. "contains" matches lowercase text. Null when the value is empty.
  */
 export function quickExpression(input: QuickInput, values: unknown[]): string | null {
+	const property = input.property.trim();
 	const value = input.value.trim();
-	if (!input.property.trim() || value === '') return null;
-	const ref = propertyRef(input.property);
+	if (!property || value === '') return null;
+	const ref = propertyRef(property);
 	if (input.match === 'contains') return `${ref}.toString().lower().contains(${JSON.stringify(value.toLowerCase())})`;
-	const known = switchesFromValues(input.property, values).find((s) => s.label === value);
+	const known = switchesFromValues(property, values).find((s) => s.label === value);
 	if (known) return known.filter;
 	return values.some((v) => Array.isArray(v)) ? `list(${ref}).contains(${JSON.stringify(value)})` : `${ref} == ${JSON.stringify(value)}`;
 }

@@ -65,7 +65,7 @@ export const DEFAULT_SETTINGS: FilterSwitchSettings = { showAdd: true, quick: {}
 
 /** The saved quick filter state of one base, or null when the data is not in the expected form. */
 export function parseQuickState(v: unknown): QuickState | null {
-	if (v === null || typeof v !== 'object') return null;
+	if (v === null || typeof v !== 'object' || Array.isArray(v)) return null;
 	const r = v as Record<string, unknown>;
 	const chips = (Array.isArray(r.chips) ? r.chips : []).flatMap((c): QuickFilter[] => {
 		const q = c as Record<string, unknown> | null;

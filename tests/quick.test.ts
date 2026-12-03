@@ -67,6 +67,7 @@ describe('quick filter expressions', () => {
 	it('file, note, formula and this use note["..."]', () => {
 		for (const name of ['file', 'note', 'formula', 'this']) expect(propertyRef(name)).toBe(`note["${name}"]`);
 		expect(quickExpression({ property: 'file', match: 'is', value: 'x' }, ['x'])).toBe('note["file"] == "x"');
+		expect(quickExpression({ property: '  status  ', match: 'is', value: 'todo' }, ['todo'])).toBe('status == "todo"');
 		expect(propertyRef('files')).toBe('files');
 	});
 });

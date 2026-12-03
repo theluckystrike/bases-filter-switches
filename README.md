@@ -10,7 +10,7 @@ The free version gives each base one group of up to 3 switches and one quick pro
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-filter-switches/HEAD/docs/bases-filter-switches.gif" alt="Clicking Todo, then Doing, then All, then Done above a base of tasks; the rows change after each click" width="720">
 
-Pro costs $29 once or $9 a month. Choose [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-filter-switches) or the [$29 once offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=bases-filter-switches).
+Pro costs $29 once or $9 a month. Choose the [$29 once lifetime tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-filter-switches) or the [$9 a month tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=bases-filter-switches) on GitHub Sponsors.
 
 ### Switches above a base
 
@@ -82,10 +82,18 @@ Bases Filter Switches needs Obsidian 1.13.4 or newer and the Bases core plugin. 
 
 ## Usage
 
-
 1. Open a base and select "+ Filter switch" under the toolbar.
 2. Add a switch, for example group "Status", label "Todo", filter `status == "todo"`.
 3. Click the switches to filter the base. "All" turns off the switches of the group.
+
+### Commands
+
+Open the command palette on any base tab to manage switches, quick filters, presets and defaults without touching the mouse.
+
+- Switches. Run `Add a filter switch to the current base` or `Turn every filter switch off in the current base`.
+- Quick filters. Run `Filter the current base by a property` or `Clear quick filters of the current base`.
+- Presets and defaults (Pro). Run `Save the current switches as a preset`, `Run a saved filter preset`, `Save the current switches as the default of the current base`, `Apply the default switches of the current base` or `Clear the saved default switches of the current base`.
+- Property groups and overview. Run `Add switches from the values of a property` (Pro) or `What Pro adds` to open the interactive demo window.
 
 ## Pro
 
@@ -130,7 +138,8 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | Free | $0 | Core features with no account required |
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
@@ -149,11 +158,11 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 ## Support
 
-Plugin page: [bases-filter-switches](https://notemods.com/plugins/bases-filter-switches/).
+The plugin page is [bases-filter-switches](https://notemods.com/plugins/bases-filter-switches/).
 
 Report bugs in the issue tracker with your Obsidian version plus the `filters` and `filterSwitches` blocks.
 
-To build from source:
+Build from source with Node.js and npm.
 
 ```
 npm ci
