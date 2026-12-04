@@ -44,7 +44,7 @@ import {
 import { SwitchBar, type BarHost } from './bar';
 import { QuickFilterModal } from './quick-modal';
 import { normalizeTrial, type SponsorsManager, type TrialRecord } from './license/index';
-import { WHAT_PRO_TITLE, createGitHubSponsors, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
+import { WHAT_PRO_TITLE, createGitHubSponsors, proValueCardSettingItem, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
 import { bindPro, bindWhatPro, isPro, onProChange, PRO_UI, proNotice, SPONSORS } from './pro';
 import { openWhatPro } from './what-pro';
 import { setupHello } from './hello/index';
@@ -717,6 +717,12 @@ class PropertyModal extends Modal {
 	}
 }
 
+export const PRO_VALUE_FEATURES = [
+	'Unlimited filter switches and groups per base',
+	'Saved filter presets with command palette actions and default switches',
+	'Auto-generated property value switches and up to 5 quick property filters',
+];
+
 class FilterSwitchSettingTab extends PluginSettingTab {
 	constructor(
 		app: App,
@@ -732,6 +738,15 @@ class FilterSwitchSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			...(!isPro()
+				? [
+						proValueCardSettingItem({
+							pluginId: 'bases-filter-switches',
+							surface: 'settings',
+							proFeatures: PRO_VALUE_FEATURES,
+						}),
+					]
+				: []),
 			...(this.plugin.pro ? sponsorsSettingItemsWithWhatPro(this.plugin.pro, PRO_UI, () => this.plugin.openWhatPro()) : []),
 			{
 				name: 'Show the add button on bases without switches',
