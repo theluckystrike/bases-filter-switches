@@ -70,7 +70,8 @@ export class SwitchBar {
 		// Reads and writes use every group, so a switch that the free version hides is never cut off from its group.
 		const all = resolved.groups;
 		const selection = readSelection(text, all);
-		const focused = this.el.contains(activeDocument.activeElement) ? activeDocument.activeElement?.getAttribute('data-fsw-key') : null;
+		const activeEl = this.el.ownerDocument.activeElement;
+		const focused = this.el.contains(activeEl) ? activeEl?.getAttribute('data-fsw-key') : null;
 		this.el.empty();
 		const quick = activeQuick(text, this.host.quickState(this.file));
 		const empty = config.groups.every((g) => g.switches.length === 0);
@@ -99,8 +100,11 @@ export class SwitchBar {
 			filter.setAttribute('title', 'Filter by property');
 			setIcon(filter, 'filter');
 		}
-		const again = focused ? this.el.querySelector<HTMLElement>(`[data-fsw-key="${CSS.escape(focused)}"]`) : null;
-		again?.focus();
+		if (focused) {
+			const again = this.el.querySelector<HTMLElement>(`[data-fsw-key="${CSS.escape(focused)}"]`);
+			const usable = again && !(again.instanceOf(HTMLButtonElement) && again.disabled) ? again : this.el.querySelector<HTMLButtonElement>('button:not(:disabled)');
+			usable?.focus();
+		}
 	}
 
 	private renderGroup(g: GroupDef, groups: GroupDef[], selection: Selection, savedPause: boolean): void {
@@ -169,6 +173,7 @@ export class SwitchBar {
 			const r = btn.getBoundingClientRect();
 			menu.showAtPosition({ x: r.left, y: r.bottom }, btn.doc);
 		});
+		btn.setAttribute('aria-haspopup', 'menu');
 	}
 
 	private chip(parent: HTMLElement, text: string, pressed: boolean, key: string, onClick: () => void): HTMLButtonElement {
@@ -184,12 +189,18 @@ export class SwitchBar {
 		return b;
 	}
 
-	/** Arrow keys, Home and End move between the buttons of the bar (toolbar pattern). */
+	/** Arrow keys, Home and End move between the buttons of the bar; Escape leaves toolbar focus. */
 	private onKey(e: KeyboardEvent): void {
+		const activeEl = this.el.ownerDocument.activeElement;
+		if (e.key === 'Escape' && activeEl?.instanceOf(HTMLElement) && this.el.contains(activeEl)) {
+			e.preventDefault();
+			activeEl.blur();
+			return;
+		}
 		const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 		if (!keys.includes(e.key)) return;
 		const buttons = Array.from(this.el.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
-		const i = buttons.indexOf(activeDocument.activeElement as HTMLButtonElement);
+		const i = buttons.indexOf(activeEl as HTMLButtonElement);
 		if (i < 0 || buttons.length === 0) return;
 		const last = buttons.length - 1;
 		const next = e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'ArrowLeft' ? Math.max(0, i - 1) : Math.min(last, i + 1);

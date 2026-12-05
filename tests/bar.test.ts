@@ -73,3 +73,31 @@ describe('pause and resume a group without Pro', () => {
 		expect(readSelection(state.text, readConfig(state.text).groups).S).toEqual(['a4']);
 	});
 });
+
+describe('switch bar keyboard focus and accessibility', () => {
+	it('recovers focus to the first enabled button if the focused button becomes disabled, and blurs on Escape', async () => {
+		const state = { text: BASE };
+		const bar = new SwitchBar(host(state), {} as never);
+		document.body.appendChild(bar.el);
+		try {
+			await bar.render();
+			const pause = bar.el.querySelector<HTMLButtonElement>('[data-fsw-key="pause:S"]');
+			expect(pause).not.toBeNull();
+			pause!.focus();
+			expect(document.activeElement).toBe(pause);
+			// Reset all switches so the Pause button becomes disabled on next render.
+			state.text = applySelection(state.text, readConfig(state.text).groups, reset(readSelection(state.text, readConfig(state.text).groups), 'S'));
+			await bar.render();
+			const nextPause = bar.el.querySelector<HTMLButtonElement>('[data-fsw-key="pause:S"]');
+			expect(nextPause?.disabled).toBe(true);
+			const firstEnabled = bar.el.querySelector<HTMLButtonElement>('button:not(:disabled)');
+			expect(document.activeElement).toBe(firstEnabled);
+			const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+			firstEnabled!.dispatchEvent(esc);
+			expect(esc.defaultPrevented).toBe(true);
+			expect(document.activeElement).not.toBe(firstEnabled);
+		} finally {
+			bar.destroy();
+		}
+	});
+});
