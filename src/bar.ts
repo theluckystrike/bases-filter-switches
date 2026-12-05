@@ -56,7 +56,12 @@ export class SwitchBar {
 
 	async render(): Promise<void> {
 		const seq = ++this.renderSeq;
-		const text = await this.host.read(this.file);
+		let text: string;
+		try {
+			text = await this.host.read(this.file);
+		} catch {
+			return;
+		}
 		if (seq !== this.renderSeq) return; // a newer render started while this one read the file
 		const raw = readConfig(text);
 		this.hasProperty = raw.groups.some((g) => g.property !== undefined);

@@ -50,6 +50,7 @@ export class QuickFilterModal extends Modal {
 	valueInput: HTMLInputElement | null = null;
 	private suggest: ValueSuggest | null = null;
 	private busy = false;
+	private focusTimer: number | null = null;
 
 	constructor(
 		app: App,
@@ -81,6 +82,7 @@ export class QuickFilterModal extends Modal {
 		}
 		new Setting(this.contentEl).setName('Property').addDropdown((dd) => {
 			this.propertyDropdown = dd;
+			dd.selectEl.setAttribute('aria-label', 'Property');
 			for (const p of this.properties) dd.addOption(p, p);
 			dd.setValue(this.draft.property).onChange((v) => {
 				this.draft.property = v;
@@ -88,6 +90,7 @@ export class QuickFilterModal extends Modal {
 			});
 		});
 		new Setting(this.contentEl).setName('Match').addDropdown((dd) => {
+			dd.selectEl.setAttribute('aria-label', 'Match type');
 			for (const m of Object.keys(MATCH_LABELS) as QuickMatch[]) dd.addOption(m, MATCH_LABELS[m]);
 			dd.setValue(this.draft.match).onChange((v) => {
 				this.draft.match = v === 'contains' ? 'contains' : 'is';
@@ -99,6 +102,7 @@ export class QuickFilterModal extends Modal {
 			.setDesc('For "is", the list shows the values that notes have now.')
 			.addText((t) => {
 				this.valueInput = t.inputEl;
+				t.inputEl.setAttribute('aria-label', 'Filter value');
 				t.setPlaceholder('Value').onChange((v) => (this.draft.value = v));
 				this.suggest = new ValueSuggest(this.app, t.inputEl, () => (this.draft.match === 'is' ? this.labelsOf(this.draft.property) : []));
 				const suggest = this.suggest;
@@ -111,7 +115,10 @@ export class QuickFilterModal extends Modal {
 		new Setting(this.contentEl).addButton((b) => b.setButtonText('Add filter').setCta().onClick(() => void this.submit()));
 		// The window scope gets Enter only when the value list is closed: an open list has its own scope on top.
 		this.scope.register([], 'Enter', (evt) => this.handleEnter(evt));
-		window.setTimeout(() => this.propertyDropdown?.selectEl.focus(), 0);
+		this.focusTimer = window.setTimeout(() => {
+			this.focusTimer = null;
+			this.propertyDropdown?.selectEl.focus();
+		}, 0);
 	}
 
 	/** Enter adds the filter. On a button, Enter keeps its normal click. While the value list is open, it picks a value. */
@@ -142,6 +149,10 @@ export class QuickFilterModal extends Modal {
 	}
 
 	onClose(): void {
+		if (this.focusTimer !== null) {
+			window.clearTimeout(this.focusTimer);
+			this.focusTimer = null;
+		}
 		this.suggest?.close();
 		this.contentEl.empty();
 	}

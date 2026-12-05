@@ -194,4 +194,29 @@ describe('criterion 9: the window works with the keyboard', () => {
 		expect(onSubmit).toHaveBeenCalledWith({ property: 'area', match: 'is', value: 'work' });
 		expect(close).not.toHaveBeenCalled();
 	});
+
+	it('sets accessible labels on modal controls and cancels pending focus when closed early', () => {
+		vi.useFakeTimers();
+		try {
+			const { m } = modal();
+			const [property, match] = Array.from(m.contentEl.querySelectorAll('select'));
+			expect(property?.getAttribute('aria-label')).toBe('Property');
+			expect(match?.getAttribute('aria-label')).toBe('Match type');
+			expect(m.valueInput?.getAttribute('aria-label')).toBe('Filter value');
+			const focusSpy = vi.spyOn(property!, 'focus');
+			m.onClose();
+			vi.runAllTimers();
+			expect(focusSpy).not.toHaveBeenCalled();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('handles unreadable base files gracefully during SwitchBar render', async () => {
+		const failingHost = host({ text: SWITCHES }, true, []);
+		failingHost.read = () => Promise.reject(new Error('ENOENT'));
+		const b = new SwitchBar(failingHost, {} as never);
+		await expect(b.render()).resolves.toBeUndefined();
+		expect(b.el.children.length).toBe(0);
+	});
 });
