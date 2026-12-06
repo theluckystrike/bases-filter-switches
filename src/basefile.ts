@@ -918,6 +918,38 @@ export function quickProperties(visible: string[], known: string[]): string[] {
 	return [...first, ...known.filter((p) => !first.includes(p)).sort((a, b) => a.localeCompare(b))];
 }
 
+export interface SwitchPickerItem {
+	group: string;
+	label: string;
+	filter: string;
+	active: boolean;
+}
+
+/** Ordered list of switch items for the command palette toggle picker. */
+export function listSwitchItems(groups: GroupDef[], selection: Selection): SwitchPickerItem[] {
+	const items: SwitchPickerItem[] = [];
+	for (const g of groups) {
+		const on = new Set(selection[g.name] ?? []);
+		for (const s of g.switches) {
+			items.push({ group: g.name, label: s.label, filter: s.filter, active: on.has(s.label) });
+		}
+	}
+	return items;
+}
+
+/** Filters switch picker items by group name, switch label, or filter expression (case-insensitive). */
+export function filterSwitchItems(items: SwitchPickerItem[], query: string): SwitchPickerItem[] {
+	const q = query.trim().toLowerCase();
+	if (!q) return items;
+	return items.filter(
+		(item) =>
+			item.label.toLowerCase().includes(q) ||
+			item.group.toLowerCase().includes(q) ||
+			`${item.group}/${item.label}`.toLowerCase().includes(q) ||
+			item.filter.toLowerCase().includes(q),
+	);
+}
+
 /** Golden-vector entry point: one operation on a .base text. Returns the new text. */
 export function runOp(text: string, op: string, args: unknown[]): string {
 	const groups = readConfig(text).groups;

@@ -1,10 +1,10 @@
 {
 	"id": "bases-filter-switches",
 	"name": "Bases Filter Switches",
-	"version": "1.4.16",
+	"version": "1.5.0",
 	"date": "2026-12-06",
 	"changes": [
-		"The Pro settings card now displays both the $29 once lifetime tier and the $9/mo monthly tier side by side with clear accessible labels."
+		"Added a \"Toggle a filter switch in the current base\" command with fuzzy search by group, label, or filter expression."
 	],
 	"tip": "To turn a filter that the base already has into a switch, select the + button and pick it under \"Use a filter of this base\".",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Filter Switches is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

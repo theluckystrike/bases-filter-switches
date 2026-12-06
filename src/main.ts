@@ -10,10 +10,13 @@ import {
 	clearQuick,
 	defaultSelection,
 	editSwitch,
+	filterSwitchItems,
 	FREE_GROUPS,
 	FREE_QUICK,
 	FREE_SWITCHES,
 	hasDefault,
+	limitConfig,
+	listSwitchItems,
 	presetSelection,
 	PRO_QUICK,
 	quickProperties,
@@ -40,6 +43,7 @@ import {
 	type QuickMatch,
 	type QuickState,
 	type SwitchConfig,
+	type SwitchPickerItem,
 } from './basefile';
 import { SwitchBar, type BarHost } from './bar';
 import { QuickFilterModal } from './quick-modal';
@@ -304,6 +308,21 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 		await this.write(file, (t) => applySelection(clearPaused(t, group), groups, toggle(readSelection(t, groups), g, label)));
 	}
 
+	/** Opens a quick picker to toggle any visible filter switch of the active base from the command palette. */
+	async toggleSwitchPicker(file: TFile): Promise<void> {
+		const text = await this.read(file);
+		const resolved = this.resolve(readConfig(text));
+		const { config } = limitConfig(resolved, isPro());
+		const allGroups = resolved.groups;
+		const selection = readSelection(text, allGroups);
+		const items = listSwitchItems(config.groups, selection);
+		if (items.length === 0) {
+			new Notice('This base has no filter switches yet. Add one first.');
+			return;
+		}
+		new SwitchPickerModal(this.app, items, (item) => void this.toggle(file, allGroups, item.group, item.label)).open();
+	}
+
 	async pauseGroup(file: TFile, groups: GroupDef[], group: string): Promise<void> {
 		await this.write(file, (t) => toggleGroupPaused(t, groups, group));
 	}
@@ -510,6 +529,7 @@ export default class BasesFilterSwitchesPlugin extends Plugin implements BarHost
 				},
 			});
 		onBase('add-switch', 'Add a filter switch to the current base', (f) => this.addSwitch(f));
+		onBase('toggle-switch', 'Toggle a filter switch in the current base', (f) => void this.toggleSwitchPicker(f));
 		onBase('reset-switches', 'Turn every filter switch off in the current base', (f) => {
 			void this.read(f).then((t) => this.reset(f, this.resolve(readConfig(t)).groups, null));
 		});
@@ -555,6 +575,32 @@ export function presetCommandId(path: string, name: string): string {
 	let h = 5381;
 	for (const ch of `${path}\n${name}`) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
 	return `preset-${h.toString(36)}`;
+}
+
+/** Quick picker for the "Toggle a filter switch in the current base" command. */
+export class SwitchPickerModal extends SuggestModal<SwitchPickerItem> {
+	constructor(
+		app: App,
+		private readonly items: SwitchPickerItem[],
+		private readonly onPick: (item: SwitchPickerItem) => void,
+	) {
+		super(app);
+		this.setPlaceholder('Choose a filter switch to toggle');
+	}
+
+	getSuggestions(query: string): SwitchPickerItem[] {
+		return filterSwitchItems(this.items, query);
+	}
+
+	renderSuggestion(item: SwitchPickerItem, el: HTMLElement): void {
+		const state = item.active ? ' (on)' : '';
+		el.createDiv({ text: `${item.group} / ${item.label}${state}` });
+		el.createEl('small', { text: item.filter, cls: 'fsw-picker-filter' });
+	}
+
+	onChooseSuggestion(item: SwitchPickerItem): void {
+		this.onPick(item);
+	}
 }
 
 /** Quick picker for the "Run a saved filter preset" command (Pro). */
