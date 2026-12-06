@@ -179,11 +179,11 @@ MIT
 
 Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Bases Filter Switches.
-2. Open the Bases Filter Switches settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Open any `.base` file in Obsidian and select "+ Filter switch" under the toolbar (or run "Add a filter switch to the current base").
+2. Enter a group like "Status", a label like "Todo", and a filter expression such as `status == "todo"`.
+3. Click switches to filter the base, select "All" to reset the group, or use the filter button to add a quick property chip.
 
 ## Free and Pro comparison
 
@@ -198,3 +198,7 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 - [Subscribe to Pro monthly ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a custom Bases workflow, filter bar, or private vault tool, book [NoteMods Custom](https://notemods.com/custom/) for a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For full Pro access across every NoteMods plugin, [NoteMods Pro](https://notemods.com/pro/) is $9/mo monthly or $29 lifetime.
